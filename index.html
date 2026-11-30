@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Folga Fácil</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>Folga Fácil</h1>
+
+  <div>
+    <button onclick="mostrarAba('cadastro')">Cadastro</button>
+    <button onclick="mostrarAba('calendario')">Calendário</button>
+  </div>
+
+  <div id="cadastro" class="aba">
+    <label for="nome">Nome:</label>
+    <input type="text" id="nome">
+
+    <label for="setor">Setor:</label>
+    <select id="setor">
+      <option value="">Selecione</option>
+      <option value="Caixa">Caixa</option>
+      <option value="Salão">Salão</option>
+      <option value="Carnes">Carnes</option>
+      <option value="Estoque">Estoque</option>
+      <option value="Limpeza">Limpeza</option>
+    </select>
+
+    <button id="enviar">Enviar</button>
+
+    <div id="listaFuncionarios"></div>
+  </div>
+
+  <div id="calendario" class="aba" style="display: none;">
+    <h2 id="tituloMes"></h2>
+    <div id="calendarioWrapper">
+      <div id="grade"></div>
+      <div id="painelDia">
+        <h3 id="tituloDia">Selecione um dia</h3>
+        <div id="listaDia"></div>
+        <button id="editarDia" style="display: none;">Editar folgas deste dia</button>
+        <div id="caixaEdicao" style="display: none;"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="script.js"></script>
+</body>
+</html>
