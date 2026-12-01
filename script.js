@@ -2,6 +2,22 @@ const SUPABASE_URL = 'https://qiiruonvezdefymfmqcj.supabase.co';
 const SUPABASE_KEY = 'sb_publishable__uFbZRPpG-fNA4uSUMj9-Q_FFhco2Lv';
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
+// Senha para cadastrar, remover e editar folgas
+const SENHA_ADMIN = '2022';
+let adminLiberado = false;
+
+function garantirSenha() {
+  if (adminLiberado) return true;
+  const digitada = prompt('Digite a senha para fazer alterações:');
+  if (digitada === null) return false;
+  if (digitada === SENHA_ADMIN) {
+    adminLiberado = true;
+    return true;
+  }
+  alert('Senha incorreta.');
+  return false;
+}
+
 const botaoEnviar = document.querySelector('#enviar');
 const campoNome = document.querySelector('#nome');
 const campoSetor = document.querySelector('#setor');
@@ -22,10 +38,10 @@ const INICIO_ESCALA = new Date(2026, 11, 14);
 
 const escalaSemanal = {
   1: ['Gabriela (Caixa)', 'Cauã (Salão)', 'Vinícius (Salão)', 'Cione (Carnes)'],
-  2: ['Evelyn (Caixa)', 'Renata (Salão)', 'Adriana (Salão)', 'Douglas(Estoque)'],
+  2: ['Evelyn (Caixa)', 'Renata (Salão)', 'Adriana (Salão)', 'Douglas'],
   3: ['Mari (Caixa)', 'Grazi (Salão)', 'Alex (Estoque)'],
   4: ['Guilherme (Carnes)', 'João (Estoque)', 'Maria (Limpeza)'],
-  5: ['Cayo (Carnes)', 'Beto (Estoque)']
+  5: ['Caio (Carnes)', 'Beto (Estoque)']
 };
 
 const nomesDiasSemana = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
@@ -71,6 +87,7 @@ function desenharLista() {
     const btnRemover = document.createElement('button');
     btnRemover.textContent = 'Remover';
     btnRemover.onclick = async function () {
+      if (!garantirSenha()) return;
       if (confirm(`Remover ${funcionario.nome}?`)) {
         const { error } = await db.from('funcionarios').delete().eq('nome', funcionario.nome);
         if (error) {
@@ -95,6 +112,10 @@ function nomeSimples(texto) {
   return texto.split(' (')[0];
 }
 
+function normalizar(texto) {
+  return texto.trim().toLowerCase();
+}
+
 function folgasDoDia(ano, mes, dia) {
   const data = new Date(ano, mes, dia);
   if (data < INICIO_ESCALA) return [];
@@ -105,12 +126,14 @@ function folgasDoDia(ano, mes, dia) {
 }
 
 function todosOsNomesDaEscala() {
-  return Object.values(escalaSemanal).flat().map(nomeSimples);
+  return Object.values(escalaSemanal).flat().map(t => normalizar(nomeSimples(t)));
 }
 
 function foraDaEscala() {
   const naEscala = todosOsNomesDaEscala();
-  return funcionarios.map(f => f.nome).filter(nome => !naEscala.includes(nome));
+  return funcionarios
+    .map(f => f.nome)
+    .filter(nome => !naEscala.includes(normalizar(nome)));
 }
 
 // Retorna os 7 dias (domingo a sábado) da semana que contém a data informada
@@ -135,8 +158,8 @@ function conflitoNaSemana(nome, ano, mes, dia) {
   for (const d of semanaDoDia(ano, mes, dia)) {
     if (d.diaSemana === 0) continue;
     if (d.ano === ano && d.mes === mes && d.dia === dia) continue;
-    const folgas = folgasDoDia(d.ano, d.mes, d.dia).map(nomeSimples);
-    if (folgas.includes(nome)) return d;
+    const folgas = folgasDoDia(d.ano, d.mes, d.dia).map(n => normalizar(nomeSimples(n)));
+    if (folgas.includes(normalizar(nome))) return d;
   }
   return null;
 }
@@ -193,6 +216,8 @@ function mostrarDia(ano, mes, dia) {
 
 function mostrarEdicao() {
   if (!diaSelecionado) return;
+  if (!garantirSenha()) return;
+
   const { ano, mes, dia } = diaSelecionado;
   const atuais = folgasDoDia(ano, mes, dia).map(nomeSimples);
 
@@ -203,7 +228,7 @@ function mostrarEdicao() {
   titulo.textContent = 'Marque quem folga neste dia:';
   caixaEdicao.append(titulo);
 
-  const todos = [...new Set([...todosOsNomesDaEscala(), ...funcionarios.map(f => f.nome)])];
+  const todos = [...new Set([...todosOsNomesDaEscala().map(n => nomeSimples(n)), ...funcionarios.map(f => f.nome)])];
   const checkboxes = [];
 
   todos.forEach(nome => {
@@ -213,7 +238,7 @@ function mostrarEdicao() {
     const cb = document.createElement('input');
     cb.type = 'checkbox';
     cb.value = nome;
-    cb.checked = atuais.includes(nome);
+    cb.checked = atuais.some(a => normalizar(a) === normalizar(nome));
 
     linha.append(cb, ' ' + nome);
     caixaEdicao.append(linha);
@@ -305,6 +330,8 @@ function desenharCalendario() {
 }
 
 botaoEnviar.onclick = async function () {
+  if (!garantirSenha()) return;
+
   const nome = campoNome.value.trim();
   const setor = campoSetor.value;
 
@@ -313,7 +340,7 @@ botaoEnviar.onclick = async function () {
     return;
   }
 
-  const jaExiste = funcionarios.some(f => f.nome.toLowerCase() === nome.toLowerCase());
+  const jaExiste = funcionarios.some(f => normalizar(f.nome) === normalizar(nome));
   if (jaExiste) {
     alert('Funcionário já cadastrado');
     return;
