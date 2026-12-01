@@ -25,7 +25,7 @@ const escalaSemanal = {
   2: ['Evelyn (Caixa)', 'Renata (Salão)', 'Adriana (Salão)', 'Douglas(Estoque)'],
   3: ['Mari (Caixa)', 'Grazi (Salão)', 'Alex (Estoque)'],
   4: ['Guilherme (Carnes)', 'João (Estoque)', 'Maria (Limpeza)'],
-  5: ['Caio (Carnes)', 'Beto (Estoque)']
+  5: ['Cayo (Carnes)', 'Beto (Estoque)']
 };
 
 const nomesDiasSemana = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
